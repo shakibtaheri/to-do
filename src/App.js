@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./queries.css";
+import CloseIcon from "@mui/icons-material/Close";
 const taskData = [
   {
     title: "react",
@@ -20,14 +21,40 @@ const taskData = [
 ];
 
 function App() {
-  const [data, setData] = useState([]);
+  const [data, setData] = useState(() => {
+    const saved = localStorage.getItem("todo");
+    const initial = JSON.parse(saved);
+    return initial || [];
+  });
+  const [time, setTime] = useState(new Date());
+
   function handleAddItems(item) {
     setData((data) => [...data, item]);
   }
-  console.log(data);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setTime(new Date());
+    }, 60000);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("todo", JSON.stringify(data));
+  }, [data]);
+
+  const day = time.toLocaleDateString("en-us", { weekday: "long" });
+  const hour = time.getHours();
+  const minutes = time.getMinutes();
+
   return (
     <div className="App">
-      <h1 className="header">Todo App</h1>
+      <div className="header">
+        <h1 className="heading">Todo App</h1>
+        <span>{`${day} / ${hour}:${
+          minutes < 10 ? "0" + minutes : minutes
+        }`}</span>
+      </div>
       <Form onHandleAddItems={handleAddItems} />
       <TaskList onAddData={data} />
     </div>
@@ -36,6 +63,7 @@ function App() {
 function Form({ onHandleAddItems }) {
   const [title, setTitle] = useState("");
   const [description, setDescripption] = useState("");
+
   const id = crypto.randomUUID();
   function addItem(e) {
     e.preventDefault();
@@ -83,10 +111,14 @@ function TaskList({ onAddData }) {
   );
 }
 
-function List({ list }) {
+function List({ list, sx }) {
   const inputId = `cbx-${list.id}`;
   return (
-    <li className="checkbox-wrapper-15">
+    <li className="list checkbox-wrapper-15">
+      <CloseIcon
+        className="closeButton"
+        sx={{ fontSize: 30, color: "#f32170" }}
+      />
       <input
         className="inp-cbx"
         id={inputId}
