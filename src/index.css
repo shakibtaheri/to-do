@@ -124,6 +124,11 @@ body {
 .closeButton {
   grid-column: 3;
   justify-self: center;
+  display: flex;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 0;
   cursor: pointer;
 }
 .list .cbx {
